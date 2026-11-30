@@ -191,6 +191,12 @@ const GN = (() => {
     if (!p || p.inStock === false) return;
     const variant = variantOf(p);
     addLine({ key: id + "|" + variant, name: p.name, img: imgOf(p, variant), variant, price: priceOf(p), onlinePrice: onlineOf(p) }, qty);
+    // Meta Pixel: AddToCart (skipped quietly if the pixel hasn't loaded yet)
+    try {
+      const pr = priceOf(p);
+      if (window.fbq) window.fbq("track", "AddToCart", { content_ids: [p.id], content_type: "product", contents: [{ id: p.id, quantity: qty, item_price: pr }], value: pr * qty, currency: "PKR" },
+        { eventID: "atc_" + (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now() + "_" + Math.random().toString(36).slice(2)) });
+    } catch (e) {}
     if (btn && !btn.closest(".drawer")) {
       const html = btn.innerHTML;
       btn.classList.add("added"); btn.innerHTML = "Added ✓";

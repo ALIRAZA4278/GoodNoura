@@ -62,12 +62,16 @@
     const firePurchase = (retries = 20) => {
       if (fired()) return;
       if (window.fbq) {
+        // Customer details for Meta's matching (the pixel hashes them in the browser). Phone as 923001234567.
+        const digits = String(last.phone || "").replace(/\D/g, ""), phoneDigits = digits.startsWith("92") ? digits : "92" + digits.replace(/^0+/, "");
+        const parts = String(last.name || "").trim().split(/\s+/), firstName = parts[0] || "", lastName = parts.slice(1).join(" ");
+        if (digits) window.fbq("init", "2372380243521354", { ph: phoneDigits, em: String(last.email || "").trim().toLowerCase(), fn: firstName.toLowerCase(), ln: lastName.toLowerCase(), ct: String(last.city || "").trim().toLowerCase().replace(/\s+/g, ""), country: "pk", external_id: phoneDigits });
         window.fbq("track", "Purchase", {
-          value: d.total, currency: "PKR", content_type: "product",
+          order_id: d.id, value: d.total, currency: "PKR", content_type: "product",
           num_items: items.reduce((n, i) => n + (i.qty || 1), 0),
           content_ids: items.map(i => i.id),
           contents: items.map(i => ({ id: i.id, quantity: i.qty, item_price: i.price })),
-        }, { eventID: d.id });
+        }, { eventID: "purchase_" + d.id });
         try { sessionStorage.setItem("gn-pixel-" + d.id, "1"); } catch (e) {}
       } else if (retries > 0) setTimeout(() => firePurchase(retries - 1), 300);
     };
